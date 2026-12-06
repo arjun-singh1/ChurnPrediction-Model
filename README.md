@@ -6,25 +6,11 @@
 [![SHAP](https://img.shields.io/badge/SHAP-Explainable%20AI-red.svg)](https://shap.readthedocs.io/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B.svg)](https://streamlit.io/)
 
-An end-to-end Machine Learning and Explainable AI (XAI) system designed to identify high-risk telecom subscribers, understand key attrition drivers, and quantify the business impact of retention interventions.
+This project compares classification models on the IBM Telco Customer Churn dataset. It uses SHAP to explore factors associated with churn and a Streamlit interface to demonstrate individual predictions. A separate financial scenario illustrates how model performance could inform a retention campaign.
 
----
+## Business Problem
 
-## Business Problem & Financial Framing
-
-In the telecommunications sector, **Customer Acquisition Cost (CAC)** typically ranges between **$300 and $500** per subscriber, whereas retaining an existing customer costs a fraction of that (**$30–$50**). 
-
-Customer churn is not merely a classification problem—it represents a **direct, compound revenue drain**:
-1. **Immediate Lost LTV**: Losing a subscriber paying $65/month results in an immediate **$780 annual revenue loss**.
-2. **Replacement Cost**: Replacing that churned customer requires an upfront $400 CAC expenditure.
-
-Traditional churn prevention fails because models either:
-- Focus solely on overall **Accuracy** (misleading on imbalanced datasets), missing the majority of churners.
-- Act as black boxes, failing to inform market strategies on *why* a specific customer is leaving and *what intervention* will keep them.
-
-**Goal**: Build a production-grade churn intelligence system that optimizes for **Recall & ROC-AUC**, provides **local SHAP explainability** for every customer risk score, and calculates explicit **ROI metrics for retention campaigns**.
-
----
+The aim is to identify customers at risk of leaving while balancing missed churners against unnecessary retention offers. Recall, precision and ROC-AUC are used alongside accuracy. The financial analysis uses illustrative assumptions, not measured business outcomes.
 
 ## Repository Structure
 
@@ -77,9 +63,9 @@ The dataset used is the standard **IBM Sample Telco Customer Churn dataset** con
 ## Model Benchmark & Results
 
 Because customer churn is imbalanced (**26.5% churn rate** vs 73.5% retain), **Accuracy is misleading**:
-> A naive model predicting "No Churn" for every customer achieves **73.5% Accuracy**, but **0% Recall**—letting 100% of churners leave undetected!
+> A naive model predicting "No Churn" for every customer achieves **73.5% Accuracy**, but **0% Recall**—missing all positive cases
 
-We train cost-sensitive models using `class_weight='balanced'` and `scale_pos_weight` to prioritize catching churners:
+The project trains class-weighted models using `class_weight='balanced'` and `scale_pos_weight` to prioritize catching churners:
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -87,34 +73,28 @@ We train cost-sensitive models using `class_weight='balanced'` and `scale_pos_we
 | **Logistic Regression (Baseline)** | 0.7331 | 0.4983 | 0.7914 | 0.6116 | 0.8422 |
 | **Random Forest Classifier** | 0.7601 | 0.5336 | 0.7647 | 0.6286 | 0.8387 |
 
-*Winning Model*: **XGBoost Classifier** achieved the top **ROC-AUC (0.8446)** and **Recall (79.68%)**, successfully identifying ~80% of all at-risk customers.
+*Winning Model*: **XGBoost Classifier** achieved the top **ROC-AUC (0.8446)** and **Recall (79.68%)**, identifying approximately 80% of positive cases in the reported evaluation.
 
 ---
 
 ## Explainable AI (SHAP Insights)
 
-Using SHAP (SHapley Additive exPlanations), we decode both global feature importance and individual customer predictions:
+Using SHAP (SHapley Additive exPlanations), the project examines global feature importance and individual predictions:
 
 ### Key Global Drivers
 1. **Contract Type (Month-to-Month)**: The single strongest positive predictor of churn.
 2. **Tenure Length**: Customers in their first 12 months exhibit the highest vulnerability.
-3. **Fiber Optic Service without Tech Support**: Fiber optic subscribers without active tech support experience a 41.9% churn rate due to service complexity friction.
+3. **Fiber Optic Service without Tech Support**: Fiber optic subscribers without active tech support experience a 41.9% churn rate in the reported analysis; this association does not establish causation.
 
-### Live Customer Prediction & Local Explanation Sample
-```python
-Sample Customer: Month-to-Month contract, 2 months tenure, Fiber Optic internet, No Tech Support.
-Result:
-  • Churn Probability: 82.3% (High Risk)
-  • Top SHAP Driving Factor 1: Contract Month-To-Month increases churn probability by ~58.0%.
-  • Top SHAP Driving Factor 2: Low Tenure increases churn probability by ~39.3%.
-  • Top SHAP Driving Factor 3: Absence of Tech Support increases churn probability by ~22.0%.
-```
+### Individual prediction explanations
+
+The application presents a churn score and SHAP feature contributions for a customer profile. SHAP values describe contributions to the model output; they should not be interpreted as percentage-point changes in probability unless the explainer output scale supports that interpretation.
 
 ---
 
 ## Estimated Business Impact & Financial ROI
 
-Let's evaluate the business impact for a telecom operator managing **10,000 subscribers**:
+The following illustrative scenario assumes a telecom operator with 10,000 subscribers. It is not a measured intervention or a causal estimate.
 
 ### Baseline Assumptions:
 - **Annual Customer Churn Rate**: 26.5% (~2,650 churning subscribers per year).
@@ -131,42 +111,23 @@ Let's evaluate the business impact for a telecom operator managing **10,000 subs
 5. **Saved Annual Subscription Revenue**: $633 \times \$780 = \mathbf{\$493,740}$.
 6. **Total Gross Value**: $\$253,200 + \$493,740 = \mathbf{\$746,940}$.
 
-$$\text{Net Bottom-Line Gain} = \text{Total Gross Value} - \text{Campaign Investment}$$
-$$\text{Net Financial Gain} = \$746,940 - \$201,000 = \mathbf{+\$545,940 \text{ per year}}$$
+$$\text{Illustrative Net Gross Value} = \text{Total Gross Value} - \text{Campaign Investment}$$
+$$\text{Illustrative Net Gross Value} = \$746,940 - \$201,000 = \mathbf{+\$545,940 \text{ per year}}$$
 
-> **ROI Result**: Implementing this churn intelligence pipeline yields **+$545,940 in net financial value per 10,000 subscribers annually**, generating a **271.6% Return on Investment** for retention marketing spend.
-
----
-
-## Streamlit Web Application Interface
-
-The interactive Streamlit portal (`app/app.py`) provides real-time churn scoring, risk status badges, interactive SHAP impact bar charts, and tailored retention recommendations.
-
-```
-+-------------------------------------------------------------------------------+
-|  Customer Churn Risk Intelligence Portal                                  |
-+------------------------------------+------------------------------------------+
-|  [ Customer Profile Inputs ]       |  [ Real-Time Churn Analysis ]            |
-|  Tenure (Months): [ 2 ]            |  +------------------------------------+  |
-|  Contract: [ Month-to-month v ]    |  |  Predicted Probability: 82.3%      |  |
-|  Internet: [ Fiber optic     v ]   |  |  STATUS: HIGH RISK                |  |
-|  Tech Support: [ No          v ]   |  +------------------------------------+  |
-|  Monthly Charges: [ $70.35 ]       |                                          |
-|                                    |  Top 3 Driving Factors (SHAP)         |
-|  [  Predict Churn Risk ]         |   • Month-to-Month Contract (+58.0%)     |
-|                                    |   • Low Tenure 2 Months (+39.3%)          |
-|                                    |   • No Tech Support Subscribed (+22.0%)  |
-+------------------------------------+------------------------------------------+
-```
+The scenario produces an estimated gross-value return of 271.6% after campaign spending. This is not realised ROI or profit: subscription revenue is not contribution margin, avoided acquisition costs may not materialise, and the assumed intervention success rate has not been validated.
 
 ---
+
+## Streamlit Application
+
+The application (`app/app.py`) provides customer risk scoring, SHAP explanations and retention recommendations. The scores are model estimates, not guarantees of customer behaviour.
 
 ## Quick Start & Reproducibility
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/your-username/telco-churn-prediction.git
-cd telco-churn-prediction
+git clone https://github.com/arjun-singh1/ChurnPrediction-Model.git
+cd ChurnPrediction-Model
 pip install -r requirements.txt
 ```
 
@@ -186,6 +147,6 @@ Open your browser at `http://localhost:8501`.
 
 ## License & Author
 
-- **Author**: Data Science Portfolio Project
+- **Author**: Arjun Singh
 - **Dataset Source**: IBM Telco Customer Churn Sample Dataset
 - **License**: MIT License
