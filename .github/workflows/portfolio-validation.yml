@@ -13,12 +13,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pandas numpy scikit-learn xgboost requests joblib
+      - run: pip install pandas numpy scikit-learn xgboost requests joblib streamlit
       - name: Run validation
         run: |
           python src/threshold_study.py
+          python -m py_compile app/app.py
+          python - <<'PY'
+          import joblib
+          import numpy as np
+          from src.preprocessing import preprocess_data
+          from src.data_loader import load_raw_data
+          from streamlit.testing.v1 import AppTest
+          b = joblib.load("models/calibrated_churn.joblib")
+          x, _, _, _ = preprocess_data(load_raw_data().head(10), False, b["preprocessor"])
+          p = b["calibrator"].predict(b["model"].predict_proba(x)[:,1])
+          assert len(p) == 10 and np.all((p >= 0) & (p <= 1))
+          app = AppTest.from_file("app/app.py").run(timeout=60)
+          assert not app.exception, app.exception
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: validation-report
-          path: models/threshold_study.json
+          path: |
+            models/threshold_study.json
+            models/calibrated_churn.joblib
           if-no-files-found: error
