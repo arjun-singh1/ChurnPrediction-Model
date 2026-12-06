@@ -1,4 +1,4 @@
-# 📊 Telco Customer Churn Prediction & Retention Intelligence
+# Telco Customer Churn Prediction & Retention Intelligence
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
@@ -10,7 +10,7 @@ An end-to-end Machine Learning and Explainable AI (XAI) system designed to ident
 
 ---
 
-## 💼 Business Problem & Financial Framing
+## Business Problem & Financial Framing
 
 In the telecommunications sector, **Customer Acquisition Cost (CAC)** typically ranges between **$300 and $500** per subscriber, whereas retaining an existing customer costs a fraction of that (**$30–$50**). 
 
@@ -26,7 +26,7 @@ Traditional churn prevention fails because models either:
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 ├── data/
@@ -55,7 +55,7 @@ Traditional churn prevention fails because models either:
 
 ---
 
-## 📊 Dataset Overview
+## Dataset Overview
 
 The dataset used is the standard **IBM Sample Telco Customer Churn dataset** containing **7,043 rows** and **21 columns**:
 - **Demographics**: `gender`, `SeniorCitizen`, `Partner`, `Dependents`
@@ -65,7 +65,7 @@ The dataset used is the standard **IBM Sample Telco Customer Churn dataset** con
 
 ---
 
-## ⚙️ Feature Engineering & Preprocessing
+## Feature Engineering & Preprocessing
 
 1. **Data Quality Fix**: Handled known whitespace anomaly (`' '`) in `TotalCharges` for new customers (`tenure == 0`), converting values to float and imputing missing instances with `MonthlyCharges * tenure`.
 2. **Tenure Cohort Binning**: Segmented continuous tenure into 5 lifecycle cohorts (`0-12m`, `12-24m`, `24-48m`, `48-60m`, `60m+`).
@@ -74,7 +74,7 @@ The dataset used is the standard **IBM Sample Telco Customer Churn dataset** con
 
 ---
 
-## 🤖 Model Benchmark & Results
+## Model Benchmark & Results
 
 Because customer churn is imbalanced (**26.5% churn rate** vs 73.5% retain), **Accuracy is misleading**:
 > A naive model predicting "No Churn" for every customer achieves **73.5% Accuracy**, but **0% Recall**—letting 100% of churners leave undetected!
@@ -83,7 +83,7 @@ We train cost-sensitive models using `class_weight='balanced'` and `scale_pos_we
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost Classifier** ⭐ | **0.7551** | **0.5256** | **0.7968** | **0.6334** | **0.8446** |
+| **XGBoost Classifier**  | **0.7551** | **0.5256** | **0.7968** | **0.6334** | **0.8446** |
 | **Logistic Regression (Baseline)** | 0.7331 | 0.4983 | 0.7914 | 0.6116 | 0.8422 |
 | **Random Forest Classifier** | 0.7601 | 0.5336 | 0.7647 | 0.6286 | 0.8387 |
 
@@ -91,7 +91,7 @@ We train cost-sensitive models using `class_weight='balanced'` and `scale_pos_we
 
 ---
 
-## 🔍 Explainable AI (SHAP Insights)
+## Explainable AI (SHAP Insights)
 
 Using SHAP (SHapley Additive exPlanations), we decode both global feature importance and individual customer predictions:
 
@@ -112,7 +112,7 @@ Result:
 
 ---
 
-## 📈 Estimated Business Impact & Financial ROI
+## Estimated Business Impact & Financial ROI
 
 Let's evaluate the business impact for a telecom operator managing **10,000 subscribers**:
 
@@ -134,17 +134,17 @@ Let's evaluate the business impact for a telecom operator managing **10,000 subs
 $$\text{Net Bottom-Line Gain} = \text{Total Gross Value} - \text{Campaign Investment}$$
 $$\text{Net Financial Gain} = \$746,940 - \$201,000 = \mathbf{+\$545,940 \text{ per year}}$$
 
-> 💡 **ROI Result**: Implementing this churn intelligence pipeline yields **+$545,940 in net financial value per 10,000 subscribers annually**, generating a **271.6% Return on Investment** for retention marketing spend.
+> **ROI Result**: Implementing this churn intelligence pipeline yields **+$545,940 in net financial value per 10,000 subscribers annually**, generating a **271.6% Return on Investment** for retention marketing spend.
 
 ---
 
-## 💻 Streamlit Web Application Interface
+## Streamlit Web Application Interface
 
 The interactive Streamlit portal (`app/app.py`) provides real-time churn scoring, risk status badges, interactive SHAP impact bar charts, and tailored retention recommendations.
 
 ```
 +-------------------------------------------------------------------------------+
-|  📊 Customer Churn Risk Intelligence Portal                                  |
+|  Customer Churn Risk Intelligence Portal                                  |
 +------------------------------------+------------------------------------------+
 |  [ Customer Profile Inputs ]       |  [ Real-Time Churn Analysis ]            |
 |  Tenure (Months): [ 2 ]            |  +------------------------------------+  |
@@ -152,8 +152,8 @@ The interactive Streamlit portal (`app/app.py`) provides real-time churn scoring
 |  Internet: [ Fiber optic     v ]   |  |  STATUS: HIGH RISK                |  |
 |  Tech Support: [ No          v ]   |  +------------------------------------+  |
 |  Monthly Charges: [ $70.35 ]       |                                          |
-|                                    |  💡 Top 3 Driving Factors (SHAP)         |
-|  [ 🚀 Predict Churn Risk ]         |   • Month-to-Month Contract (+58.0%)     |
+|                                    |  Top 3 Driving Factors (SHAP)         |
+|  [  Predict Churn Risk ]         |   • Month-to-Month Contract (+58.0%)     |
 |                                    |   • Low Tenure 2 Months (+39.3%)          |
 |                                    |   • No Tech Support Subscribed (+22.0%)  |
 +------------------------------------+------------------------------------------+
@@ -161,7 +161,7 @@ The interactive Streamlit portal (`app/app.py`) provides real-time churn scoring
 
 ---
 
-## 🛠️ Quick Start & Reproducibility
+## Quick Start & Reproducibility
 
 ### 1. Clone & Install Dependencies
 ```bash
@@ -184,7 +184,7 @@ Open your browser at `http://localhost:8501`.
 
 ---
 
-## 📜 License & Author
+## License & Author
 
 - **Author**: Data Science Portfolio Project
 - **Dataset Source**: IBM Telco Customer Churn Sample Dataset
