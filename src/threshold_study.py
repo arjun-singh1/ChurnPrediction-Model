@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import numpy as np
+import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.isotonic import IsotonicRegression
 from sklearn.metrics import (average_precision_score, roc_auc_score, brier_score_loss,
@@ -63,6 +64,10 @@ def main():
               "note": "Scenario values are hypothetical, not measured treatment effects."}
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(report, indent=2))
+    joblib.dump({"model": models[winner], "preprocessor": prep,
+                 "calibrator": calibrators[winner],
+                 "threshold": candidates[winner]["threshold"]},
+                a.output.parent / "calibrated_churn.joblib")
     print(json.dumps(report, indent=2))
 
 if __name__ == "__main__":
